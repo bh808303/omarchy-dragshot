@@ -1,0 +1,34 @@
+{
+  "title": "Dragshot",
+  "tooltip.idle": "LMB opent paneel, RMB start sessie",
+  "tooltip.armed": "LMB opent paneel, RMB stopt sessie",
+  "status.idle": "Geen sessie actief",
+  "status.armed": {
+    "one": "Actief, %1 shot",
+    "other": "Actief, %1 shots"
+  },
+  "status.failed": "Dat is niet gelukt, zie het shell-logboek",
+  "start": "Start",
+  "stop": "Stop",
+  "name.placeholder": "Sessienaam (optioneel)",
+  "hint.idle": "Na het starten is elke sleepbeweging een schermafbeelding. Klikken en scrollen blijven werken.",
+  "hint.armed": "Gepauzeerd zolang deze kaart open is. Houd Ctrl of Shift ingedrukt om gewoon te slepen, Esc annuleert een selectie.",
+  "hint.drag": "Screenshots zijn versleepbaar",
+  "folder": "Map",
+  "notify.saved": {
+    "one": "%1 schermafbeelding opgeslagen",
+    "other": "%1 schermafbeeldingen opgeslagen"
+  },
+  "notify.copied": "Gekopieerd naar het klembord, klaar om te plakken",
+  "status.loaded": {
+    "one": "%2: %1 shot",
+    "other": "%2: %1 shots"
+  },
+  "sessions": "Sessies",
+  "sessions.none": "Geen eerdere sessies",
+  "session.row": {
+    "one": "%1 shot, %2",
+    "other": "%1 shots, %2"
+  },
+  "copy": "Klembord"
+}

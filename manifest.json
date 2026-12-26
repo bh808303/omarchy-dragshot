@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "bh808303.dragshot",
+  "name": "Dragshot",
+  "version": "1.0.0",
+  "author": "bh808303",
+  "license": "MIT",
+  "description": "Arm once, then drag as often as you like: every drag is a screenshot in the session's folder",
+  "kinds": ["service", "bar-widget"],
+  "keepLoaded": true,
+  "entryPoints": { "service": "Service.qml", "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Dragshot",
+    "description": "Take a batch of screenshots by dragging",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

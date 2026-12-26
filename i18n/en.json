@@ -1,0 +1,34 @@
+{
+  "title": "Dragshot",
+  "tooltip.idle": "LMB opens panel, RMB starts session",
+  "tooltip.armed": "LMB opens panel, RMB stops session",
+  "status.idle": "No session running",
+  "status.armed": {
+    "one": "Armed, %1 shot",
+    "other": "Armed, %1 shots"
+  },
+  "status.failed": "That didn't work, see the shell log",
+  "start": "Start",
+  "stop": "Stop",
+  "name.placeholder": "Session name (optional)",
+  "hint.idle": "Once started, every drag is a screenshot. Clicking and scrolling keep working.",
+  "hint.armed": "Paused while this card is open. Hold Ctrl or Shift to drag normally, Esc cancels a selection.",
+  "hint.drag": "Screenshots are draggable",
+  "folder": "Folder",
+  "notify.saved": {
+    "one": "%1 screenshot saved",
+    "other": "%1 screenshots saved"
+  },
+  "notify.copied": "Copied to the clipboard, ready to paste",
+  "status.loaded": {
+    "one": "%2: %1 shot",
+    "other": "%2: %1 shots"
+  },
+  "sessions": "Sessions",
+  "sessions.none": "No earlier sessions",
+  "session.row": {
+    "one": "%1 shot, %2",
+    "other": "%1 shots, %2"
+  },
+  "copy": "Clipboard"
+}
