@@ -12,7 +12,7 @@ Take a batch of screenshots by dragging. Start a session from the Omarchy bar, a
 omarchy plugin add https://github.com/bh808303/omarchy-dragshot.git --enable
 ```
 
-Everything it needs comes with Omarchy.
+Everything it needs comes with Omarchy: Hyprland (`hyprctl`), `grim`, Python 3, `gio` for the trash and `xdg-open`. Installing changes nothing in your Hyprland config.
 
 ## Use
 
@@ -69,7 +69,10 @@ Tested on one machine with a single monitor. Capturing on a second monitor shoul
 omarchy plugin remove bh808303.dragshot
 ```
 
-Your screenshots stay where they are.
+Stop a running session first. Two things stay behind, and you can delete them yourself:
+
+- your screenshots
+- `~/.local/state/dragshot/`, one small file with the path of the last session
 
 ## License
 

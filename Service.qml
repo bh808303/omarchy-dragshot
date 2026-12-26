@@ -101,7 +101,7 @@ Item {
     if (!armed) return
     if (pauser.running) { pauser.again = true; return }
     pauser.again = false
-    pauser.command = ["hyprctl", "eval", "if dragshot then dragshot.pause(" + (cardOwner !== null) + ") end"]
+    pauser.command = ["timeout", "5", "hyprctl", "eval", "if dragshot then dragshot.pause(" + (cardOwner !== null) + ") end"]
     pauser.running = true
   }
   // One at a time, so the last change is also the last to arrive.
@@ -184,14 +184,14 @@ Item {
 
   // --- the mouse, by way of Hyprland ---------------------------------------
 
-  function lua(code) { Quickshell.execDetached(["hyprctl", "eval", code]) }
+  function lua(code) { Quickshell.execDetached(["timeout", "5", "hyprctl", "eval", code]) }
 
   // The click helper connects between prepare and arm; see bin/arm.lua.
   function arm() { prepare.running = true }
 
   Process {
     id: prepare
-    command: ["hyprctl", "eval", "dofile(" + JSON.stringify(root.armScript) + ") dragshot_prepare()"]
+    command: ["timeout", "5", "hyprctl", "eval", "dofile(" + JSON.stringify(root.armScript) + ") dragshot_prepare()"]
     stdout: StdioCollector { id: prepared }
     onExited: {
       if (!root.active || rearm.running) return
@@ -213,7 +213,7 @@ Item {
 
   Process {
     id: engage
-    command: ["hyprctl", "eval", "dragshot_arm()"]
+    command: ["timeout", "5", "hyprctl", "eval", "dragshot_arm()"]
     stdout: StdioCollector { id: engaged }
     onExited: {
       if (!root.active) return root.disarm()

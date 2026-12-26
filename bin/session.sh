@@ -5,6 +5,8 @@
 #   delete DIR FILE | copy DIR | stop DIR | last | open DIR
 #   sessions   lists earlier ones instead, newest first: TIME<tab>COUNT<tab>DIR
 set -uo pipefail
+# The shell keeps what is printed here in memory, so there is an end to it.
+exec 2> >(head -c 4096 >&2)
 
 base=${OMASNAP_SCREENSHOT_DIR:-${OMARCHY_SCREENSHOT_DIR:-$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots}}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/dragshot/last
@@ -12,7 +14,7 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/dragshot/last
 fail() { echo "dragshot: $*" >&2; exit 1; }
 
 # As files, and as plain paths for programs that only take text.
-copy_files() { python3 -I "$(dirname "$0")/clipboard.py" "$@" >/dev/null; }
+copy_files() { timeout 15 python3 -I "$(dirname "$0")/clipboard.py" "$@" >/dev/null; }
 
 copy_all() {
   local files
@@ -22,8 +24,12 @@ copy_all() {
 }
 
 # Never erased for good: without a trash the file stays.
-discard() { gio trash "$1" || fail "cannot move to the trash: $1"; }
-remember() { mkdir -p "${state%/*}" && printf '%s\n' "$1" >"$state"; }
+discard() { timeout 20 gio trash "$1" || fail "cannot move to the trash: $1"; }
+remember() {
+  local new
+  mkdir -p "${state%/*}" && new=$(mktemp "$state.XXXXXX") && printf '%s\n' "$1" >"$new" && mv -fT "$new" "$state"
+}
+recall() { head -c 4096 "$state" 2>/dev/null | head -1; }
 
 # A name typed by the user becomes part of folder and file names: spaces and
 # anything unusual turn into underscores, accented letters lose their accent.
@@ -63,7 +69,7 @@ numbered() {
 
 show() {
   printf '%s\n' "$1"
-  numbered "$1" | cut -f2-
+  numbered "$1" | cut -f2- | tail -n 1000
 }
 
 # File name for a shot in this folder: Klant_A-shot001.png, or 001.png when the
@@ -76,7 +82,7 @@ file_name() {
 
 # Only ever touch the session that was started here last.
 session() {
-  [[ -n $1 && -d $1 && ${1%/*} == "$base" && $1 == "$(head -1 "$state" 2>/dev/null)" ]] || fail "not the current session: $1"
+  [[ -n $1 && -d $1 && ${1%/*} == "$base" && $1 == "$(recall)" ]] || fail "not the current session: $1"
 }
 
 command=${1:-}
@@ -92,7 +98,7 @@ shot)
   session "$dir"
   last=$(numbered "$dir" | tail -1 | cut -f1)
   file=$dir/$(file_name "$dir" $((${last:-0} + 1)))
-  grim -l 3 -g "$3" "$file" || { rm -f "$file"; fail "grim could not capture $3"; }
+  timeout 20 grim -l 3 -g "$3" "$file" || { rm -f "$file"; fail "grim could not capture $3"; }
   ;;
 delete)
   session "$dir"
@@ -146,7 +152,7 @@ sessions)
   exit 0
   ;;
 last)
-  dir=$(head -1 "$state" 2>/dev/null)
+  dir=$(recall)
   [[ -n $dir && -d $dir ]] || exit 0
   session "$dir"
   ;;

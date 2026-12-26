@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "bh808303.dragshot",
   "name": "Dragshot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "bh808303",
   "license": "MIT",
   "description": "Arm once, then drag as often as you like: every drag is a screenshot in the session's folder",
