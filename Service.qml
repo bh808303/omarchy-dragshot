@@ -61,7 +61,7 @@ Item {
   signal stopping()
 
   function start(name) {
-    if (active) return
+    if (active || refused()) return
     attempts = 0
     starting = true
     failed = false
@@ -113,9 +113,29 @@ Item {
 
   // --- files, one job at a time so a shot never races a rename -------------
 
+  // There is an end to what can wait, so a slow disk or compositor cannot pile
+  // up work and hold back the stop. Captures have a lower limit of their own.
+  readonly property int maxJobs: 32
+  readonly property int maxShots: 3
+
   function enqueue(args) {
+    var last = jobs.length > 0 ? jobs[jobs.length - 1] : null
+    // Only the last of several names in a row counts.
+    if (args[0] === "rename" && last && last[0] === "rename") jobs = jobs.slice(0, -1)
+    // Stopping always gets through, and so does the name saved just before it.
+    else if (args[0] !== "rename" && args[0] !== "stop" && refused()) return
     jobs = jobs.concat([args])
     nextJob()
+  }
+
+  function refused() {
+    if (jobs.length < maxJobs) return false
+    console.warn("dragshot: too much waiting, ignored")
+    failed = true
+    return true
+  }
+  function shotsBusy() {
+    return [job].concat(jobs).filter(function(next) { return next && next[0] === "shot" }).length >= maxShots
   }
 
   function nextJob() {
@@ -270,6 +290,8 @@ Item {
     if (kind === "click") {
       clicker.write("click\n")
     } else if (kind === "start") {
+      // No selection appears, so it is clear that this drag does not count.
+      if (shotsBusy() || refused()) return
       startX = endX = Number(parts[2]) || 0
       startY = endY = Number(parts[3]) || 0
       dragging = true
@@ -280,7 +302,7 @@ Item {
       dragging = false
     } else if (kind === "end" && dragging) {
       dragging = false
-      if (selWidth < 2 || selHeight < 2) return
+      if (selWidth < 2 || selHeight < 2 || refused()) return
       if (!capturing) frame = Qt.rect(selX, selY, selWidth, selHeight)
       capturing = true
       enqueue(["shot", sessionDir, selX + "," + selY + " " + selWidth + "x" + selHeight])

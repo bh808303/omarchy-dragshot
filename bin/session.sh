@@ -44,7 +44,7 @@ clean() {
 folder_for() {
   local path=$base/${1:-$(date +%F_%H-%M-%S)} n=2
   local free=$path
-  while [[ -e $free && $free != "${2:-}" ]]; do free="${path}_$n"; ((n++)); done
+  while [[ (-e $free || -L $free) && $free != "${2:-}" ]]; do free="${path}_$n"; ((n++)); done
   printf '%s' "$free"
 }
 
@@ -57,11 +57,12 @@ name_of() {
   clean "$folder"
 }
 
-# "NUMBER<tab>PATH" of every screenshot: 001.png, or Name-shot001.png.
+# "NUMBER<tab>PATH" of every screenshot: 001.png, or Name-shot001.png. Links
+# are not ours: they may lead out of the folder.
 numbered() {
   local file
   for file in "$1"/*.png; do
-    if [[ -f $file && ${file##*/} =~ ^(.*-shot)?([0-9]{3,})\.png$ ]]; then
+    if [[ -f $file && ! -L $file && ${file##*/} =~ ^(.*-shot)?([0-9]{3,})\.png$ ]]; then
       printf '%d\t%s\n' "$((10#${BASH_REMATCH[2]}))" "$file"
     fi
   done | sort -n
@@ -80,9 +81,18 @@ file_name() {
   printf '%s%03d.png' "${name:+$name-shot}" "$2"
 }
 
+# A real folder directly in the screenshot folder, not a link to one elsewhere.
+# The screenshot folder itself may be a link: that is the user's own choice.
+inside() {
+  local root path
+  [[ -n $1 && -d $1 && ! -L $1 && ${1%/*} == "$base" ]] || return 1
+  root=$(realpath -e -- "$base") && path=$(realpath -e -- "$1") || return 1
+  [[ $path == "${root%/}/${1##*/}" ]]
+}
+
 # Only ever touch the session that was started here last.
 session() {
-  [[ -n $1 && -d $1 && ${1%/*} == "$base" && $1 == "$(recall)" ]] || fail "not the current session: $1"
+  inside "$1" && [[ $1 == "$(recall)" ]] || fail "not the current session: $1"
 }
 
 command=${1:-}
@@ -97,8 +107,10 @@ start)
 shot)
   session "$dir"
   last=$(numbered "$dir" | tail -1 | cut -f1)
-  file=$dir/$(file_name "$dir" $((${last:-0} + 1)))
-  timeout 20 grim -l 3 -g "$3" "$file" || { rm -f "$file"; fail "grim could not capture $3"; }
+  number=$((${last:-0} + 1))
+  # grim would write through a link, so a taken name is passed over.
+  while file=$dir/$(file_name "$dir" "$number"); [[ -e $file || -L $file ]]; do ((number++)); done
+  timeout 10 grim -l 3 -g "$3" "$file" || { rm -f "$file"; fail "grim could not capture $3"; }
   ;;
 delete)
   session "$dir"
@@ -138,13 +150,13 @@ copy)
   copy_all "$dir"
   ;;
 open)
-  [[ -d $dir && ${dir%/*} == "$base" && -n $(numbered "$dir") ]] || fail "no session in: $dir"
+  inside "$dir" && [[ -n $(numbered "$dir") ]] || fail "no session in: $dir"
   remember "$dir"
   ;;
 sessions)
   for dir in "$base"/*/; do
     dir=${dir%/}
-    [[ $dir != *[[:cntrl:]]* ]] || continue
+    [[ $dir != *[[:cntrl:]]* ]] && inside "$dir" || continue
     mapfile -t files < <(numbered "$dir" | cut -f2-)
     ((${#files[@]} > 0)) || continue
     printf '%s\t%s\t%s\n' "$(stat -c %Y "${files[-1]}")" "${#files[@]}" "$dir"

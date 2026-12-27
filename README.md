@@ -61,7 +61,9 @@ English and Dutch are included. To add a language, copy `i18n/en.json`.
 
 ## Good to know
 
-Tested on one machine with a single monitor. Capturing on a second monitor should work but has not been tried yet. Please open an issue if something is off.
+Tested on one machine with two monitors of different resolution and scale. Please open an issue if something is off.
+
+At most three screenshots are taken at once. If you drag again while all three are still busy, no selection appears and nothing is captured.
 
 ## Remove
 
